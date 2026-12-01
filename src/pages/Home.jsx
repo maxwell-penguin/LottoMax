@@ -64,9 +64,9 @@ function IconMail({ size = 18 }) {
 // Route table (one entry per header tab).
 const SECTIONS = [
   { path: 'about', label: 'about', Panel: AboutPanel },
-  { path: 'experience', label: 'experience', Panel: ExperiencePanel },
-  { path: 'projects', label: 'projects', Panel: ProjectsPanel },
-  { path: 'resume', label: 'resume', Panel: ResumePanel },
+  { path: 'experience', label: 'experience', Panel: ExperiencePanel, center: true },
+  { path: 'projects', label: 'projects', Panel: ProjectsPanel, center: true },
+  { path: 'resume', label: 'resume', Panel: ResumePanel, center: true },
   { path: 'contact', label: 'contact', Panel: ContactPanel },
 ];
 const NAV = SECTIONS;
@@ -142,6 +142,21 @@ function Comment({ children, className = '' }) {
   );
 }
 
+// Wrap the key terms of a line in the accent-colored emphasis style (case-insensitive).
+function hl(text, terms) {
+  const re = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  return text.split(re).map((part, i) =>
+    i % 2 ? (
+      <strong key={i} className="about-em">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
+const Label = ({ children }) => <strong className="about-comment__label">{children}</strong>;
+
 function AboutPanel() {
   const building = aboutData.aboutCurrentlyBuilding;
   const lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
@@ -173,16 +188,49 @@ function AboutPanel() {
 
         <section className="about-comments">
           <Comment>
-            Computer Science at {educationData.school}, expected{' '}
-            {educationData.graduation.match(/\d{4}/)?.[0]}.
+            {hl(
+              `Computer Science at ${educationData.school}, expected ${educationData.graduation.match(/\d{4}/)?.[0]}.`,
+              ['Computer Science', educationData.school, educationData.graduation.match(/\d{4}/)?.[0]],
+            )}
           </Comment>
-          <Comment>{aboutData.aboutBio}</Comment>
-          <Comment>Currently: {aboutData.aboutCurrently}.</Comment>
           <Comment>
-            Notable: {aboutData.aboutNotable.primary}. {aboutData.aboutNotable.secondary}.
+            {hl(aboutData.aboutBio, [
+              'Chrome extensions',
+              'web apps',
+              'iOS',
+              'blockchain',
+              'actually help communities',
+              'the gym',
+              'products',
+              'good food',
+            ])}
           </Comment>
-          <Comment>What's next: {lower(aboutData.aboutNext)}.</Comment>
-          <Comment>Off the clock: {lower(aboutData.aboutOffClock)}.</Comment>
+          <Comment>
+            <Label>Currently:</Label>{' '}
+            {hl(`${aboutData.aboutCurrently}.`, ['Backend Engineering Intern', 'Resilient Privacy'])}
+          </Comment>
+          <Comment>
+            <Label>Notable:</Label>{' '}
+            {hl(`${aboutData.aboutNotable.primary}. ${aboutData.aboutNotable.secondary}.`, [
+              aboutData.aboutNotable.primary,
+              'IB graduate',
+            ])}
+          </Comment>
+          <Comment>
+            <Label>What's next:</Label>{' '}
+            {hl(`${lower(aboutData.aboutNext)}.`, ['hardware', 'machine learning', 'golf', 'ski'])}
+          </Comment>
+          <Comment>
+            <Label>Off the clock:</Label>{' '}
+            {hl(`${lower(aboutData.aboutOffClock)}.`, [
+              'poker',
+              'the stock market',
+              'racket sports',
+              '8 years of competitive swimming',
+              'hackathons',
+              'good food',
+            ])}
+          </Comment>
         </section>
 
         <section className="about-comments about-comments--oven">
@@ -438,7 +486,12 @@ function Home({ setShowAudio }) {
         ) : (
           <div ref={scrollerRef} className="portfolio-tab-surface snap-surface" onScroll={onScroll}>
             {SECTIONS.map((x) => (
-              <section key={x.path} id={`s-${x.path}`} className="snap-section" aria-label={x.label}>
+              <section
+                key={x.path}
+                id={`s-${x.path}`}
+                className={`snap-section${x.center ? ' snap-section--center' : ''}`}
+                aria-label={x.label}
+              >
                 <x.Panel />
               </section>
             ))}

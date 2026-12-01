@@ -2283,7 +2283,7 @@ body {
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start; /* content flows from the top in every section */
+  justify-content: flex-start; /* content flows from the top (About, Contact) */
   padding: 1rem 0 2rem;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2313,3 +2313,46 @@ body {
 .admin__table tr.is-company td { color: var(--text-primary); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .admin__table tr.is-company td:nth-child(3) { color: var(--accent); font-weight: 600; }
 .admin__empty { text-align: center; color: var(--text-tertiary); }
+
+/* ── Layout pass: centered, wider blocks ───────────────────────────────── */
+.snap-section--center { justify-content: center; }
+
+/* Experience */
+.tw--wide { max-width: 68rem; margin-inline: auto; }
+.tw--wide .tw__body { padding: 1.4rem 1.75rem 1.6rem; font-size: 0.9rem; line-height: 1.75; }
+.tw--wide .xlog__row { padding-block: 0.35rem; }
+.xlog__stats {
+  max-width: 68rem;
+  margin: 0 auto 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+.tab-panel--list > .xlog__stats { width: 100%; }
+
+/* Projects */
+.mesh { max-width: 72rem; height: 38rem; }
+
+/* Resume: larger window that still fits the section, centered both ways */
+.tab-panel--resume { padding-top: 0; padding-bottom: 0; }
+.resume-window { max-width: 1100px; }
+.resume-window__body,
+.resume-window__iframe { height: clamp(28rem, calc(100vh - 17rem), 60rem); min-height: 0; }
+
+/* ── Prose emphasis + polish ───────────────────────────────────────────── */
+/* Coral as text: #E8856A is only 2.45:1 on the cream page, so light mode uses a deeper
+   terracotta (5.1:1). Dark (6.6:1) and purple (5.6:1) keep the regular accent. */
+:root { --accent-text: #B04A2B; }
+:root[data-theme="dark"], :root[data-theme="purple"] { --accent-text: var(--accent); }
+
+.about-comments { gap: 0.65rem; }
+.about-comment { line-height: 1.8; }
+.about-em { color: var(--accent-text); font-weight: 600; }
+.about-comment__label { color: var(--text-primary); font-weight: 600; }
+
+/* Projects: the cluster reads as a defined canvas */
+.mesh {
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-sizing: border-box;
+}

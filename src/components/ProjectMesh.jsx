@@ -19,6 +19,8 @@ const LAYOUT = {
   DayFlow: { abbr: 'DY', x: 64, y: 86, r: 34 },
 };
 
+const NODE_SCALE = 1.2; // global node size multiplier
+
 // Mesh lines: pairs that genuinely share tech or context (not a hub).
 const LINKS = [
   ['DealFlow AI', 'SketchStorm Studio'], // both multi-agent LLM pipelines (6 agents, FastAPI)
@@ -142,7 +144,7 @@ export default function ProjectMesh({ projects }) {
                 key={p.title}
                 type="button"
                 className={`mesh__node${live ? ' is-live' : ''}`}
-                style={{ left: `${L.x}%`, top: `${L.y}%`, '--r': `${L.r}px`, '--c': p.color }}
+                style={{ left: `${L.x}%`, top: `${L.y}%`, '--r': `${L.r * NODE_SCALE}px`, '--c': p.color }}
                 onClick={() => setOpen(p)}
                 onMouseEnter={() => setHover(p.title)}
                 onMouseLeave={() => setHover(null)}

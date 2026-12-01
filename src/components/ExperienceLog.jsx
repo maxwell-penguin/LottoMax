@@ -24,6 +24,9 @@ function startDate(period) {
   return `${y}-${String(MONTHS.indexOf(m.toLowerCase()) + 1).padStart(2, '0')}`;
 }
 
+// "6 years across 7 roles" from the data: earliest start year to now
+const earliestYear = Math.min(...experienceData.map((e) => Number(startDate(e.period).slice(0, 4))));
+
 export default function ExperienceLog() {
   const [open, setOpen] = useState(() => new Set());
   const toggle = (id) =>
@@ -36,6 +39,10 @@ export default function ExperienceLog() {
 
   return (
     <div className="tab-panel tab-panel--list">
+      <p className="xlog__stats">
+        // {new Date().getFullYear() - earliestYear} years across {experienceData.length} roles ·{' '}
+        {experienceData.filter((e) => /present/i.test(e.period)).length} running
+      </p>
       <TerminalWindow title="maxwell — logs — 80x24" className="tw--wide">
         <Prompt>tail -n {experienceData.length} experience.log</Prompt>
         <ul className="xlog">
