@@ -4,29 +4,44 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import TerminalWindow, { Prompt } from '@/components/TerminalWindow';
 
-// Hand-placed loose layout (x, y = node center in % of the cluster box; r = radius px).
-// Keyed by project title so reordering the data never moves nodes around.
+// Hand-placed layout (x, y = node center in % of the cluster box), keyed by project title.
+// Connected projects sit close together; the standalone one (Vigil) gets open space.
 const LAYOUT = {
-  'SketchStorm Studio': { abbr: 'SS', x: 40, y: 14, r: 34 },
-  'DealFlow AI': { abbr: 'DF', x: 16, y: 26, r: 38 },
-  Vigil: { abbr: 'VG', x: 66, y: 16, r: 30 },
-  'Dice AI': { abbr: 'DA', x: 88, y: 32, r: 36 },
-  'Interview Royale': { abbr: 'IR', x: 52, y: 46, r: 40 },
-  Defrost: { abbr: 'DR', x: 76, y: 60, r: 32 },
-  RacketSense: { abbr: 'RS', x: 24, y: 56, r: 30 },
-  StockTok: { abbr: 'ST', x: 14, y: 84, r: 34 },
-  'WFN Projects Website': { abbr: 'WP', x: 38, y: 82, r: 28 },
-  DayFlow: { abbr: 'DY', x: 64, y: 86, r: 34 },
+  // AI / real-time / club chain (left + center)
+  'DealFlow AI': { abbr: 'DF', x: 14, y: 16 },
+  'SketchStorm Studio': { abbr: 'SS', x: 31, y: 34 },
+  'Interview Royale': { abbr: 'IR', x: 49, y: 54 },
+  StockTok: { abbr: 'ST', x: 36, y: 74 },
+  'WFN Projects Website': { abbr: 'WP', x: 15, y: 64 },
+  DayFlow: { abbr: 'DY', x: 17, y: 84 },
+  // Next.js products (right)
+  'Dice AI': { abbr: 'DA', x: 74, y: 18 },
+  Defrost: { abbr: 'DR', x: 90, y: 34 },
+  RacketSense: { abbr: 'RS', x: 80, y: 60 },
+  // standalone
+  Vigil: { abbr: 'VG', x: 64, y: 82 },
 };
 
-const NODE_SCALE = 1.2; // global node size multiplier
+// Node size = how substantial the project is (tech tags + highlight bullets), mapped to MIN_R..MAX_R px.
+const MIN_R = 30;
+const MAX_R = 44;
+const weight = (p) => p.tech.length + (p.highlights?.length ?? 0);
+function radiusFor(p, all) {
+  const w = all.map(weight);
+  const lo = Math.min(...w);
+  const hi = Math.max(...w);
+  return hi === lo ? (MIN_R + MAX_R) / 2 : MIN_R + ((weight(p) - lo) / (hi - lo)) * (MAX_R - MIN_R);
+}
 
 // Mesh lines: pairs that genuinely share tech or context (not a hub).
 const LINKS = [
   ['DealFlow AI', 'SketchStorm Studio'], // both multi-agent LLM pipelines (6 agents, FastAPI)
   ['SketchStorm Studio', 'Interview Royale'], // real-time FastAPI + WebSockets apps built around LLMs
-  ['Dice AI', 'Defrost'], // Next.js/TypeScript products with LLM features, both live
+  ['Interview Royale', 'StockTok'], // FastAPI + Python backends behind realtime / data-heavy apps
   ['StockTok', 'WFN Projects Website'], // both built through Western Founders Network
+  ['WFN Projects Website', 'DayFlow'], // plain JavaScript / HTML / CSS front ends
+  ['Dice AI', 'Defrost'], // Next.js/TypeScript products with LLM features, both live
+  ['Dice AI', 'RacketSense'], // Next.js front ends over Python/Postgres-style backends
 ];
 
 const isLive = (link) => !!link && link !== '#' && !link.includes('github.com');
@@ -136,6 +151,7 @@ export default function ProjectMesh({ projects }) {
 
           {nodes.map((p) => {
             const L = at(p.title);
+            const r = radiusFor(p, nodes);
             const live = isLive(p.link);
             const tipV = L.y >= 40 ? 'up' : 'down';
             const tipH = L.x < 20 ? 'left' : L.x > 75 ? 'right' : 'mid';
@@ -144,7 +160,7 @@ export default function ProjectMesh({ projects }) {
                 key={p.title}
                 type="button"
                 className={`mesh__node${live ? ' is-live' : ''}`}
-                style={{ left: `${L.x}%`, top: `${L.y}%`, '--r': `${L.r * NODE_SCALE}px`, '--c': p.color }}
+                style={{ left: `${L.x}%`, top: `${L.y}%`, '--r': `${r.toFixed(1)}px`, '--c': p.color }}
                 onClick={() => setOpen(p)}
                 onMouseEnter={() => setHover(p.title)}
                 onMouseLeave={() => setHover(null)}

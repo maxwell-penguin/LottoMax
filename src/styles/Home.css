@@ -2130,7 +2130,10 @@ body {
 }
 .mesh__node.is-live .mesh__circle { border-width: 4px; }
 .mesh__node:hover .mesh__circle,
-.mesh__node:focus-visible .mesh__circle { transform: scale(1.08); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); }
+.mesh__node:focus-visible .mesh__circle {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent), 0 0 22px 3px color-mix(in srgb, var(--c) 45%, transparent);
+}
 .mesh__node:focus-visible { outline: none; }
 .mesh__abbr { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; letter-spacing: -0.02em; }
 .mesh__dot {
@@ -2356,3 +2359,11 @@ body {
   border-radius: 16px;
   box-sizing: border-box;
 }
+
+/* Live vs dormant: non-live nodes are muted so live ones read as "active" */
+.mesh__node:not(.is-live) .mesh__circle { opacity: 0.76; }
+.mesh__node:not(.is-live) .mesh__label { color: var(--text-tertiary); }
+.mesh__node:not(.is-live):hover .mesh__circle,
+.mesh__node:not(.is-live):focus-visible .mesh__circle { opacity: 1; }
+.mesh__circle { transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease; }
+.mesh__lines line { stroke-width: 1px; }
